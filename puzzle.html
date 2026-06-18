@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>a puzzle for Nandana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --tea-dark: #1A1210;
+    --tea-brown: #3D2B1F;
+    --amber: #C17F3D;
+    --amber-light: #E0A868;
+    --cream: #F2E6D8;
+    --rose: #B5616B;
+    --rose-soft: #D89AA0;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  body{
+    min-height: 100vh;
+    background: radial-gradient(ellipse 80% 60% at 50% 20%, rgba(193,127,61,0.16), transparent 70%), var(--tea-dark);
+    color: var(--cream);
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6vh 6vw;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important;}
+  }
+
+  .grain{
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .intro{
+    text-align: center;
+    margin-bottom: 2.2rem;
+    max-width: 32ch;
+  }
+
+  .eyebrow{
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--rose-soft);
+    margin-bottom: 1rem;
+  }
+
+  h1{
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    line-height: 1.3;
+    margin-bottom: 0.8rem;
+  }
+
+  .hint{
+    font-size: 0.92rem;
+    color: rgba(242,230,216,0.65);
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  .puzzle-stage{
+    position: relative;
+    width: min(340px, 86vw);
+    height: min(340px, 86vw);
+  }
+
+  .board{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 4px;
+    width: 100%;
+    height: 100%;
+    background: rgba(193,127,61,0.15);
+    border: 1px solid rgba(193,127,61,0.35);
+    border-radius: 10px;
+    padding: 4px;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .tile{
+    position: relative;
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--tea-brown);
+    transition: transform 0.2s ease;
+  }
+
+  .tile.empty{
+    background: transparent;
+    cursor: default;
+  }
+
+  .tile svg{
+    position: absolute;
+    display: block;
+    width: 300%;
+    height: 300%;
+  }
+
+  .tile:active{ transform: scale(0.96); }
+
+  .message-wrap{
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s ease;
+  }
+
+  .message-wrap.show{
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .message-card{
+    background: linear-gradient(160deg, rgba(61,43,31,0.95), rgba(26,18,16,0.97));
+    border: 1px solid rgba(224,168,104,0.4);
+    border-radius: 14px;
+    padding: 2.2rem 1.8rem;
+    text-align: center;
+    max-width: 320px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .message-card .note-icon{
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+    color: var(--rose-soft);
+  }
+
+  .message-card p{
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    line-height: 1.6;
+    color: var(--cream);
+    margin-bottom: 1.4rem;
+  }
+
+  .message-card .signoff{
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--amber-light);
+  }
+
+  .status{
+    margin-top: 1.6rem;
+    font-size: 0.85rem;
+    color: rgba(242,230,216,0.5);
+    letter-spacing: 0.05em;
+    min-height: 1.2rem;
+  }
+
+  .shuffle-btn{
+    margin-top: 1.4rem;
+    background: rgba(193,127,61,0.1);
+    border: 1px solid rgba(193,127,61,0.4);
+    color: var(--cream);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 0.7rem 1.6rem;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .shuffle-btn:hover{
+    background: rgba(193,127,61,0.2);
+    border-color: var(--amber-light);
+  }
+
+  .board.solved-pulse{
+    animation: pulse-glow 1.2s ease;
+  }
+  @keyframes pulse-glow{
+    0%{ box-shadow: 0 0 0 rgba(224,168,104,0); }
+    50%{ box-shadow: 0 0 40px rgba(224,168,104,0.5); }
+    100%{ box-shadow: 0 0 0 rgba(224,168,104,0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<div class="intro">
+  <div class="eyebrow">a little puzzle, just for you</div>
+  <h1>Put the pieces back together</h1>
+  <p class="hint">Tap a tile next to the empty space to slide it. There's something waiting once it's whole.</p>
+</div>
+
+<div class="puzzle-stage">
+  <div class="board" id="board"></div>
+  <div class="message-wrap" id="messageWrap">
+    <div class="message-card">
+      <div class="note-icon">♪</div>
+      <p>The song you sang that evening at Thalaserry is still stuck in my head — even though I never learned its name. Some things don't need an introduction to leave a mark. Talk to me sometime?</p>
+      <div class="signoff">— Sarath</div>
+    </div>
+  </div>
+</div>
+
+<div class="status" id="status">3 × 3 — find your way back</div>
+<button class="shuffle-btn" id="shuffleBtn">shuffle again</button>
+
+<script>
+  const SIZE = 3;
+  const board = document.getElementById('board');
+  const statusEl = document.getElementById('status');
+  const messageWrap = document.getElementById('messageWrap');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+
+  // full illustration as one SVG, sliced visually per-tile via background positioning
+  const illustrationSVG = `
+    <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+      <rect width="300" height="300" fill="#1A1210"/>
+      <circle cx="150" cy="150" r="160" fill="#3D2B1F"/>
+      <path d="M70 190 Q70 230 110 230 L190 230 Q230 230 230 190 L230 150 L70 150 Z" fill="#E0A868"/>
+      <ellipse cx="150" cy="150" rx="80" ry="14" fill="#F2E6D8" opacity="0.9"/>
+      <path d="M228 170 Q255 170 255 195 Q255 218 228 212" stroke="#C17F3D" stroke-width="9" fill="none"/>
+      <path d="M120 120 Q115 90 130 70" stroke="#F2E6D8" stroke-width="5" fill="none" opacity="0.45"/>
+      <path d="M150 120 Q145 80 162 55" stroke="#F2E6D8" stroke-width="5" fill="none" opacity="0.55"/>
+      <path d="M180 120 Q178 95 195 75" stroke="#F2E6D8" stroke-width="5" fill="none" opacity="0.4"/>
+      <text x="60" y="60" font-size="26" fill="#D89AA0" opacity="0.7">♪</text>
+      <text x="220" y="50" font-size="22" fill="#D89AA0" opacity="0.6">♫</text>
+      <text x="40" y="260" font-size="20" fill="#D89AA0" opacity="0.5">♪</text>
+      <text x="240" y="270" font-size="24" fill="#D89AA0" opacity="0.65">♫</text>
+    </svg>
+  `;
+
+  // encode once as a data URI background for all tiles, then offset per position
+  const svgBlob = new Blob([illustrationSVG], {type: 'image/svg+xml'});
+  const svgURL = URL.createObjectURL(svgBlob);
+
+  let tiles = []; // tiles[i] = which original position is currently at board index i. SIZE*SIZE-1 is the empty slot.
+  const totalCells = SIZE * SIZE;
+  const emptyValue = totalCells - 1;
+
+  function buildSolved(){
+    tiles = Array.from({length: totalCells}, (_, i) => i);
+  }
+
+  function render(){
+    board.innerHTML = '';
+    for(let i = 0; i < totalCells; i++){
+      const value = tiles[i];
+      const tileEl = document.createElement('div');
+      tileEl.className = 'tile' + (value === emptyValue ? ' empty' : '');
+      tileEl.dataset.index = i;
+
+      if(value !== emptyValue){
+        const row = Math.floor(value / SIZE);
+        const col = value % SIZE;
+        const img = document.createElement('img');
+        img.src = svgURL;
+        img.style.position = 'absolute';
+        img.style.width = (SIZE * 100) + '%';
+        img.style.height = (SIZE * 100) + '%';
+        img.style.left = (-col * 100) + '%';
+        img.style.top = (-row * 100) + '%';
+        img.draggable = false;
+        tileEl.appendChild(img);
+      }
+
+      tileEl.addEventListener('click', () => attemptMove(i));
+      board.appendChild(tileEl);
+    }
+  }
+
+  function attemptMove(i){
+    const emptyIndex = tiles.indexOf(emptyValue);
+    const rowI = Math.floor(i / SIZE), colI = i % SIZE;
+    const rowE = Math.floor(emptyIndex / SIZE), colE = emptyIndex % SIZE;
+    const adjacent = (Math.abs(rowI - rowE) + Math.abs(colI - colE)) === 1;
+
+    if(adjacent){
+      [tiles[i], tiles[emptyIndex]] = [tiles[emptyIndex], tiles[i]];
+      render();
+      checkSolved();
+    }
+  }
+
+  function checkSolved(){
+    const isSolved = tiles.every((v, idx) => v === idx);
+    if(isSolved){
+      statusEl.textContent = 'there it is.';
+      board.classList.add('solved-pulse');
+      setTimeout(() => {
+        messageWrap.classList.add('show');
+      }, 700);
+    }
+  }
+
+  function shuffle(){
+    messageWrap.classList.remove('show');
+    board.classList.remove('solved-pulse');
+    buildSolved();
+
+    // perform a long sequence of valid random moves so it's always solvable
+    let emptyIndex = emptyValue;
+    let lastMove = -1;
+    const moves = 150;
+
+    for(let m = 0; m < moves; m++){
+      const row = Math.floor(emptyIndex / SIZE), col = emptyIndex % SIZE;
+      const neighbors = [];
+      if(row > 0) neighbors.push(emptyIndex - SIZE);
+      if(row < SIZE - 1) neighbors.push(emptyIndex + SIZE);
+      if(col > 0) neighbors.push(emptyIndex - 1);
+      if(col < SIZE - 1) neighbors.push(emptyIndex + 1);
+
+      const choices = neighbors.filter(n => n !== lastMove);
+      const next = choices[Math.floor(Math.random() * choices.length)];
+
+      [tiles[emptyIndex], tiles[next]] = [tiles[next], tiles[emptyIndex]];
+      lastMove = emptyIndex;
+      emptyIndex = next;
+    }
+
+    statusEl.textContent = '3 × 3 — find your way back';
+    render();
+  }
+
+  shuffleBtn.addEventListener('click', shuffle);
+
+  shuffle();
+</script>
+
+</body>
+</html>
